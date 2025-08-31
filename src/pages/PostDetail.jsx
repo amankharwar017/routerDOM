@@ -1,19 +1,20 @@
 import React from "react";
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-const url = "https://jsonplaceholder.typicode.com/users";
-function PostDetail() {
-  const { id } = useParams(); //param object hai
-  const [post, setPost] = useState(null);
-  async function fetchPost() {
-    const res = await fetch(`${url}/${id}`);
-    const data = await res.json();
-    setPost(data);
-    return data;
+import { useLoaderData, useParams } from "react-router-dom";
+//likin loader pahele data ko fetch krte h baad me component ko mount krte hai
+export async function loader({ params }) {
+  //loader me kuch data milega
+  const url = "https://jsonplaceholder.typicode.com/users";
+  const res = await fetch(`${url}/${params.id}`); // pahele id ke liye useparam kar rahe the  lekin ab id params me se milega
+  if (!res.ok) {
+    throw new Error("something went wrong");
   }
-  useEffect(() => {
-    fetchPost();
-  }, []);
+  const data = await res.json();
+
+  return data;
+}
+function PostDetail() {
+  const post = useLoaderData();
   return (
     <div>
       {post && (
